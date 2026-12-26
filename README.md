@@ -82,7 +82,7 @@ The website also runs on [Vercel](https://vercel.com). Import `breakday-frontend
 
 Move both to a paid plan before anyone depends on the emails.
 
-Request limits count each visitor's address. After going online, confirm that the backend sees visitors' own addresses and not the host's, and correct `TRUSTED_PROXIES` if it doesn't. Too low means visitors share one limit. Too high means someone could dodge it.
+Request limits count each visitor's address. `TRUSTED_PROXIES` is 3 because that was measured through the website on Render. Measure it again after moving to another host: `x-ratelimit-remaining` should fall by exactly one each time the same visitor asks. The limits are looser for anyone who calls the backend's own address directly, so the limits on invitations and messages are kept in the database instead.
 
 ## What the tests cover
 
