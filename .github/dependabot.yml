@@ -28,3 +28,7 @@ updates:
     schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Lagos }
     cooldown: { default-days: 7 }
     open-pull-requests-limit: 5
+    ignore:
+      # The same version as the live database. A big jump needs its data moved first.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
