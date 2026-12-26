@@ -10,6 +10,8 @@ services:
     branch: main
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    # Render adds www by itself, and sends it here. WEB_URL below moves to this address once it works.
+    domains: [usedaybreak.org]
     autoDeployTrigger: checksPass
     envVars:
       - { key: NODE_VERSION, value: "22" }
