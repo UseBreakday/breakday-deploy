@@ -44,38 +44,40 @@ Then open http://localhost:4173. The first start takes a few minutes. Emails are
 
 ## Put it online
 
-It takes three accounts: [Vercel](https://vercel.com) for the website, [Render](https://render.com) for the backend, and [Resend](https://resend.com) for emails. Never paste a key into a chat, an issue or a file in this repo.
+One [Render](https://render.com) account runs the website, the backend and the database. Never paste a key into a chat, an issue or a file in this repo.
 
-1. **Website.** In Vercel, import `breakday-frontend` and deploy it without changing any settings. Note its address.
-2. **Emails.** In Resend, add a domain you own and follow its steps to verify it. Then make an API key that can only send. Without your own domain, Resend only delivers to your own address, which is enough for a first try.
-3. **Backend.** In Render, choose **New**, then **Blueprint**, and pick this repo. It asks for three things and makes all the other keys itself:
-
-   | Name | What to enter |
-   |---|---|
-   | `WEB_URL` | The website's address from step 1, starting with `https://` |
-   | `MAIL_API_KEY` | The key from step 2 |
-   | `MAIL_FROM` | Such as `Breakday <hello@yourdomain.com>` |
-
-4. **Connect them.** In `breakday-frontend`, add this to `vercel.json` with your backend's address from Render, and set `VITE_API_URL` to `/api` in Vercel. Then deploy the website again.
-
-   ```json
-   "rewrites": [{ "source": "/api/:path*", "destination": "https://your-backend.onrender.com/:path*" }]
-   ```
-
-5. **Check it.**
+1. **Start it.** In Render, choose **New**, then **Blueprint**, and pick this repo. Leave the two email boxes empty for now. Render makes all the other keys itself.
+2. **Check the addresses.** If Render gives the services other addresses than the ones in `render.yaml`, correct `WEB_URL` and the `/api/*` route there.
+3. **Check it works.**
 
    ```bash
    npm ci
-   npm run check -- https://your-site.example
+   npm run check -- https://breakday.onrender.com
    ```
 
-6. **Watch it.** On GitHub, add a repository variable called `SITE_URL` with the website's address. The same checks then run about every 30 minutes, and GitHub emails you when one fails.
+### Turn on emails and friends
+
+1. In [Resend](https://resend.com), add a domain you own and follow its steps to verify it. Then make an API key that can only send. Without your own domain, Resend only delivers to your own address, which is enough for a first try.
+2. In Render, open **breakday-backend**, then **Environment**, and fill in `MAIL_API_KEY` and `MAIL_FROM`, such as `Breakday <hello@yourdomain.com>`.
+3. In `render.yaml`, change `MAIL_PROVIDER` to `resend` and uncomment `VITE_API_URL`.
+
+### Watch it
+
+On a paid plan, add a repository variable on GitHub called `SITE_URL` with the website's address. The checks then run about every 30 minutes, and GitHub emails you when one fails. On the free plan, leave this off: it keeps the backend awake and uses up the free hours that all your services share.
+
+### Vercel instead
+
+The website also runs on [Vercel](https://vercel.com). Import `breakday-frontend`, then add this to its `vercel.json`, set `VITE_API_URL` to `/api`, and change `WEB_URL` in `render.yaml` to the Vercel address:
+
+```json
+"rewrites": [{ "source": "/api/:path*", "destination": "https://breakday-backend.onrender.com/:path*" }]
+```
 
 ### Before people rely on it
 
 `render.yaml` starts on Render's free plan, so trying it costs nothing. That plan has [limits](https://render.com/docs/free) that matter here:
 
-- **The backend sleeps** after 15 minutes without visitors. While it sleeps, no emails go out. It catches up when it wakes. The checks in step 6 wake it, but a friend could still hear late.
+- **The backend sleeps** after 15 minutes without visitors. While it sleeps, no emails go out. It catches up when someone next visits, so a friend could hear late.
 - **The database expires** after 30 days, and is deleted unless you upgrade.
 
 Move both to a paid plan before anyone depends on the emails.
@@ -102,7 +104,7 @@ It doesn't cover real wallets or real email delivery. Try both by hand before in
 | `ok` is `false` in `/readyz` | It's catching up with Stellar. Give it a few minutes |
 | `gapBeforeLedger` has a number | It was off for too long, and some history is missing. Vaults and new messages aren't affected |
 | The logs say Testnet may have been reset | Deploy a new contract, put its address in every repo, and start with an empty database |
-| A new version broke something | In Render or Vercel, open the last deploy that worked and roll back to it |
+| A new version broke something | In Render, open the last deploy that worked and roll back to it |
 | A key may have leaked | Change it where it came from, then in Render. For `EMAIL_ENCRYPTION_KEY`, put the new one in front as `2:newkey,1:oldkey`, so old data still opens |
 
 Back up `EMAIL_ENCRYPTION_KEY` in a password manager. Without it, saved emails and names can't be read again.
