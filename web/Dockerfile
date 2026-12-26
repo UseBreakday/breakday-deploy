@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Runs the web app on this computer with the same security headers as online. Vercel doesn't use this.
-FROM node:22-alpine
+FROM node:26-alpine
 ARG FRONTEND_REF
 ARG MODE=production
 WORKDIR /app
