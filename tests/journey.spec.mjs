@@ -11,19 +11,23 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   const tab = async options => { const p = await (await browser.newContext(options)).newPage(); p.on('pageerror', e => problems.push(e.message)); return p; };
   page.on('pageerror', e => problems.push(e.message));
   // Stands in for a wallet. The page only ever gets signatures, never the key.
+  await page.addInitScript(() => { if (!localStorage.getItem('breakday-settings')) localStorage.setItem('breakday-settings', JSON.stringify({ toured: true, currency: 'NGN' })); });
   await page.exposeFunction('__sign', xdr => { const tx = TransactionBuilder.fromXDR(xdr, TESTNET); tx.sign(key); return tx.toXDR(); });
   const connect = () => page.evaluate(a => window.useWallet(a, x => window.__sign(x)), me);
   const hold = async id => { await page.locator(id).scrollIntoViewIfNeeded(); await page.locator(id).dispatchEvent('pointerdown', { pointerType: 'mouse', button: 0 }); };
   const side = page.locator('#vault-side'), sheet = page.locator('#sheet');
   let token = '';
 
-  await test.step('gets test money and locks a vault', async () => {
+  await test.step('plans first, then gets test money and locks a vault', async () => {
     await page.goto('/#vaults');
     await connect();
     await page.locator('a.v.add').click();
-    await page.getByRole('button', { name: 'Get 50 test USDC' }).click();
-    await expect(page.getByRole('heading', { name: 'What’s it for?' })).toBeVisible(CONFIRMED);
     for (let i = 0; i < 3; i++) await page.locator('[data-do=next]').click();
+    await page.getByLabel('Or type the amount in dollars').fill('6.50');
+    await page.locator('[data-do=next]').click();
+    await page.locator('#new-low').getByRole('button', { name: 'Get test money' }).click();
+    await page.getByRole('button', { name: 'Get 50 test USDC' }).click();
+    await expect(page.locator('#shut-it')).toBeVisible(CONFIRMED);
     await hold('#shut-it');
     await expect(side.locator('h1')).toHaveText('Rent', CONFIRMED);
   });
@@ -64,6 +68,30 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await page.getByRole('button', { name: 'Keep it shut' }).click();
     await expect(side).not.toContainText('Opens early', CONFIRMED);
     await expect.poll(mine, CONFIRMED).toContain('Ada is keeping their vault shut');
+  });
+  await test.step('adding money from the dashboard reaches the history, the charts and the notices', async () => {
+    const vaults = page.locator('#v-vaults');
+    await page.goto('/#vaults');
+    await vaults.getByRole('button', { name: 'Add money' }).click();
+    await page.getByLabel('How much, in dollars?').fill('3.25');
+    await page.getByRole('button', { name: 'Add it' }).click();
+    await expect(vaults.locator('h1')).toHaveText('$9.75', CONFIRMED);
+    await expect(vaults.locator('.log')).toContainText('Put in $3.25', CONFIRMED);
+    await expect(vaults.locator('.strip')).toContainText('Put in this month$9.75');
+    await expect(vaults.locator('.lead').first()).toContainText('about ₦');
+    await page.goto('/#notices');
+    await expect(page.locator('#v-notices')).toContainText('Tobi wrote: “Call me before');
+  });
+  await test.step('settings come back from the account on a new device', async () => {
+    await page.goto('/#profile');
+    await page.getByLabel('What should we call you?').fill('Ada');
+    const stored = page.waitForResponse(r => r.url().endsWith('/v1/me/settings') && r.request().method() === 'PUT' && r.ok());
+    await page.getByLabel('What should we call you?').blur();
+    await stored;
+    await page.evaluate(() => localStorage.removeItem('breakday-settings'));
+    await page.reload();
+    await connect();
+    await expect(page.locator('#v-profile h1')).toHaveText('Ada');
   });
   await test.step('erasing removes it all, and the friend’s link stops working', async () => {
     await page.locator('#nav-wallet').click();

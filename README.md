@@ -50,7 +50,7 @@ Then open http://localhost:4173. The first start takes a few minutes. Emails are
 
 The Testnet app is at **https://usedaybreak.org**. One [Render](https://render.com) account runs the website, the backend and the database. Never paste a key into a chat, an issue or a file in this repo.
 
-1. **Start it.** In Render, choose **New**, then **Blueprint**, and pick this repo. Leave the two email boxes empty for now. Render makes all the other keys itself.
+1. **Start it.** In Render, choose **New**, then **Blueprint**, and pick this repo. It asks for `MAIL_API_KEY` and `MAIL_FROM`, and makes all the other keys itself. To start without emails, set `MAIL_PROVIDER` to `off` in `render.yaml` first and leave both empty: the website then says friends are coming soon.
 2. **Check the addresses.** If Render gives the services other addresses than the ones in `render.yaml`, correct `WEB_URL` and the `/api/*` route there.
 3. **Check it works.**
 
@@ -59,11 +59,11 @@ The Testnet app is at **https://usedaybreak.org**. One [Render](https://render.c
    npm run check -- https://usedaybreak.org
    ```
 
-### Turn on emails and friends
+### Emails
 
 1. In [Resend](https://resend.com), add a domain you own and follow its steps to verify it. Then make an API key that can only send. Without your own domain, Resend only delivers to your own address, which is enough for a first try.
 2. In Render, open **breakday-backend**, then **Environment**, and fill in `MAIL_API_KEY` and `MAIL_FROM`, such as `Breakday <hello@yourdomain.com>`.
-3. In `render.yaml`, change `MAIL_PROVIDER` to `resend` and uncomment `VITE_API_URL`.
+3. Make sure `MAIL_PROVIDER` is `resend`. Friends and reminders appear on the website by themselves.
 
 ### Watch it
 
