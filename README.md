@@ -1,7 +1,11 @@
 # Breakday deploy
 
 [![CI](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Render Blueprint](https://img.shields.io/badge/Render-Blueprint-6E46E7)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED)
+![Playwright 1.66](https://img.shields.io/badge/Playwright-1.66-2EAD33)
+![network Testnet](https://img.shields.io/badge/network-Testnet-007ACC)
+[![license MIT](https://img.shields.io/badge/license-MIT-70A500)](LICENSE)
 
 Runs all of Breakday on your computer, tests it from start to finish, and puts it online.
 
