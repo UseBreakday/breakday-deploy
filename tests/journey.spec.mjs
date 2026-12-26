@@ -36,6 +36,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   await test.step('signs in and invites a friend, who gets one email', async () => {
     await page.getByRole('button', { name: 'Sign in to choose a friend' }).click();
     await page.getByRole('button', { name: 'Sign in with your wallet' }).click();
+    await page.getByRole('button', { name: 'Invite by email' }).click();
     await page.getByLabel('Their first name').fill('Tobi');
     await page.getByLabel('Their email').fill(friend);
     await page.getByLabel(/^Your first name/).fill('Ada');
@@ -112,7 +113,35 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await connect();
     await expect(page.locator('#v-profile h1')).toHaveText('Ada');
   });
+  await test.step('the friend sees progress only once it is allowed', async () => {
+    await phone.reload();
+    await expect(phone.getByRole('button', { name: 'Send it to them' })).toBeVisible();
+    await expect(phone.locator('#friend-low')).not.toContainText('% of the way');
+    await page.goto('/#vault-0');
+    await page.locator('[data-share=progress]').check();
+    await expect(page.locator('#toast')).toContainText('Saved');
+    await phone.reload();
+    await expect(phone.locator('#friend-low')).toContainText('% of the way');
+    await expect(phone.locator('#friend-low')).not.toContainText('There’s $');
+  });
+  await test.step('a group adds up confirmed savings, and its link shows only the goal', async () => {
+    await page.goto('/#groups');
+    await page.getByRole('button', { name: 'Start a group' }).click();
+    await page.getByLabel('What’s it for?').fill('December');
+    await page.getByLabel('Your name in the group').fill('Ada');
+    await page.getByRole('button', { name: 'Start it' }).click();
+    await expect(page.locator('#v-group h1')).toHaveText('December');
+    await expect(page.locator('#v-group .answer b')).toHaveText('$11.25');
+    await page.getByRole('button', { name: 'Invite people' }).click();
+    const link = new URL(await sheet.locator('[data-copy]').getAttribute('data-copy'));
+    await page.keyboard.press('Escape');
+    await phone.goto(`/${link.hash}`);
+    await expect(phone.getByRole('heading', { level: 1 })).toHaveText('Join “December”?');
+    await expect(phone.locator('#friend-low')).not.toContainText('11.25');
+    await phone.goto(`/#friend-${token}`);
+  });
   await test.step('erasing removes it all, and the friend’s link stops working', async () => {
+    await page.goto('/#profile');
     await page.locator('#v-profile').getByRole('button', { name: 'Erase what' }).click();
     await sheet.getByRole('button', { name: 'Erase it', exact: true }).click();
     await expect(page.locator('#v-profile h1')).toHaveText('You');
