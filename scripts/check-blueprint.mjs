@@ -7,7 +7,10 @@ const file = name => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'
 const blueprint = parse(file('render.yaml')), schema = await (await fetch('https://render.com/schema/render.yaml.json')).json();
 const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false }), problems = [];
 if (!ajv.validate(schema, blueprint)) problems.push(...ajv.errors.map(e => `${e.instancePath} ${e.message}`));
-for (const { key, value } of blueprint.services[0].envVars) {
+const [site, backend] = ['breakday', 'breakday-backend'].map(name => blueprint.services.find(s => s.name === name));
+const theirs = (await (await fetch('https://raw.githubusercontent.com/UseBreakday/breakday-frontend/main/vercel.json')).json()).headers[0].headers;
+for (const { key, value } of theirs) if (site.headers.find(h => h.name === key)?.value !== value) problems.push(`The website's ${key} header is different in breakday-frontend`);
+for (const { key, value } of backend.envVars) {
   if (/KEY|SECRET/.test(key) && value) problems.push(`${key} must never be written in the file`);
   if (['CONTRACT_ID', 'CONTRACT_START_LEDGER', 'RPC_URL'].includes(key) && !file('versions.env').includes(`\n${key}=${value}\n`)) problems.push(`${key} is different in versions.env`);
 }

@@ -1,11 +1,31 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
-# Puts the backend and its database on Render. The README has the steps.
+# Puts the website, the backend and its database on Render. The README has the steps.
 #
-# Render makes every key by itself. It asks for three things:
-#   WEB_URL       the website's address, such as https://breakday.vercel.app
-#   MAIL_API_KEY  the key from resend.com
-#   MAIL_FROM     who emails come from, such as: Breakday <hello@yourdomain.com>
+# Render makes every key by itself. Emails start switched off, so nothing has to be typed in.
 services:
+  - type: web
+    name: breakday
+    runtime: static
+    repo: https://github.com/UseBreakday/breakday-frontend
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      # Add this once emails are on. Until then, the website says friends are coming soon.
+      # - { key: VITE_API_URL, value: /api }
+    routes:
+      # The backend answers through the website's own address, so browsers accept its sign-in cookie.
+      - { type: rewrite, source: "/api/*", destination: "https://breakday-backend.onrender.com/*" }
+    # The same headers as vercel.json in breakday-frontend. A test compares them.
+    headers:
+      - { path: "/*", name: Content-Security-Policy, value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }
+      - { path: "/*", name: Referrer-Policy, value: "no-referrer" }
+      - { path: "/*", name: X-Content-Type-Options, value: "nosniff" }
+      - { path: "/*", name: Permissions-Policy, value: "camera=(), microphone=(), geolocation=(), payment=()" }
+      - { path: "/*", name: Strict-Transport-Security, value: "max-age=31536000" }
+
   - type: web
     name: breakday-backend
     runtime: docker
@@ -19,8 +39,8 @@ services:
     envVars:
       - { key: NODE_ENV, value: production }
       - { key: ROLE, value: all }
-      - { key: WEB_URL, sync: false }
-      - { key: MAIL_PROVIDER, value: resend }
+      - { key: WEB_URL, value: "https://breakday.onrender.com" }
+      - { key: MAIL_PROVIDER, value: "off" } # resend, once the two below are set in Render
       - { key: MAIL_API_KEY, sync: false }
       - { key: MAIL_FROM, sync: false }
       - { key: RPC_URL, value: "https://soroban-testnet.stellar.org" }
