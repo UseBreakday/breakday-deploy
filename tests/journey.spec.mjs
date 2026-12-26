@@ -94,11 +94,10 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await expect(page.locator('#v-profile h1')).toHaveText('Ada');
   });
   await test.step('erasing removes it all, and the friend’s link stops working', async () => {
-    await page.locator('#nav-wallet').click();
-    await page.getByRole('button', { name: 'Reminders and privacy' }).click();
-    await page.getByRole('button', { name: 'Erase what' }).click();
-    await page.getByRole('button', { name: 'Erase it', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Sign in to choose a friend' })).toBeVisible();
+    await page.locator('#v-profile').getByRole('button', { name: 'Erase what' }).click();
+    await sheet.getByRole('button', { name: 'Erase it', exact: true }).click();
+    await expect(page.locator('#v-profile h1')).toHaveText('You');
+    await expect(page.locator('#v-profile')).toContainText('Saved on this device');
     await phone.reload();
     await expect(phone.getByRole('heading', { level: 1 })).toContainText('work any more');
     await expect(sheet).not.toBeVisible();
