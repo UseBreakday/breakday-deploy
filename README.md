@@ -1,0 +1,126 @@
+# Breakday deploy
+
+[![CI](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Runs all of Breakday on your computer, tests it from start to finish, and puts it online.
+
+> **Testnet only.** It uses test money. The contract hasn't been audited, and nothing here can put it on the main network.
+
+## How the parts fit
+
+```mermaid
+flowchart LR
+  P[Person] --> W[Website]
+  P --> K[Their wallet]
+  W -->|save, open| C[Contract on Stellar]
+  W -->|/api| B[Backend]
+  B -->|reads only| C
+  B --> D[(Database)]
+  B -->|email| F[Friend]
+```
+
+Money only ever moves between a person's wallet and the contract. The backend can't touch it. If the backend stops, people can still save and open their vaults.
+
+## Run it on your computer
+
+You need [Docker](https://docs.docker.com/get-docker/), and Git.
+
+```bash
+git clone https://github.com/UseBreakday/breakday-deploy
+cd breakday-deploy
+./start.sh
+```
+
+Then open http://localhost:4173. The first start takes a few minutes. Emails are printed instead of sent:
+
+```bash
+./compose.sh logs --follow backend
+./compose.sh down              # stop, and keep the data
+./compose.sh down --volumes    # stop, and erase the data
+```
+
+`versions.env` holds the exact versions that were tested together.
+
+## Put it online
+
+It takes three accounts: [Vercel](https://vercel.com) for the website, [Render](https://render.com) for the backend, and [Resend](https://resend.com) for emails. Never paste a key into a chat, an issue or a file in this repo.
+
+1. **Website.** In Vercel, import `breakday-frontend` and deploy it without changing any settings. Note its address.
+2. **Emails.** In Resend, add a domain you own and follow its steps to verify it. Then make an API key that can only send. Without your own domain, Resend only delivers to your own address, which is enough for a first try.
+3. **Backend.** In Render, choose **New**, then **Blueprint**, and pick this repo. It asks for three things and makes all the other keys itself:
+
+   | Name | What to enter |
+   |---|---|
+   | `WEB_URL` | The website's address from step 1, starting with `https://` |
+   | `MAIL_API_KEY` | The key from step 2 |
+   | `MAIL_FROM` | Such as `Breakday <hello@yourdomain.com>` |
+
+4. **Connect them.** In `breakday-frontend`, add this to `vercel.json` with your backend's address from Render, and set `VITE_API_URL` to `/api` in Vercel. Then deploy the website again.
+
+   ```json
+   "rewrites": [{ "source": "/api/:path*", "destination": "https://your-backend.onrender.com/:path*" }]
+   ```
+
+5. **Check it.**
+
+   ```bash
+   npm ci
+   npm run check -- https://your-site.example
+   ```
+
+6. **Watch it.** On GitHub, add a repository variable called `SITE_URL` with the website's address. The same checks then run about every 30 minutes, and GitHub emails you when one fails.
+
+### Before people rely on it
+
+`render.yaml` starts on Render's free plan, so trying it costs nothing. That plan has [limits](https://render.com/docs/free) that matter here:
+
+- **The backend sleeps** after 15 minutes without visitors. While it sleeps, no emails go out. It catches up when it wakes. The checks in step 6 wake it, but a friend could still hear late.
+- **The database expires** after 30 days, and is deleted unless you upgrade.
+
+Move both to a paid plan before anyone depends on the emails.
+
+Request limits count each visitor's address. After going online, confirm that the backend sees visitors' own addresses and not the host's, and correct `TRUSTED_PROXIES` if it doesn't. Too low means visitors share one limit. Too high means someone could dodge it.
+
+## What the tests cover
+
+`npm run journey` uses the real website, the real backend and the real contract, with a new throwaway wallet each time. It locks a vault, invites a friend, asks to open early, reads the friend's message, keeps the vault shut, and erases everything. To run it yourself:
+
+```bash
+WEB_MODE=test ./start.sh
+npm ci && npx playwright install chromium
+npm run journey
+```
+
+It doesn't cover real wallets or real email delivery. Try both by hand before inviting anyone.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The website works, but friends don't | Open `/api/readyz` on your site. Then read the backend's logs in Render |
+| `ok` is `false` in `/readyz` | It's catching up with Stellar. Give it a few minutes |
+| `gapBeforeLedger` has a number | It was off for too long, and some history is missing. Vaults and new messages aren't affected |
+| The logs say Testnet may have been reset | Deploy a new contract, put its address in every repo, and start with an empty database |
+| A new version broke something | In Render or Vercel, open the last deploy that worked and roll back to it |
+| A key may have leaked | Change it where it came from, then in Render. For `EMAIL_ENCRYPTION_KEY`, put the new one in front as `2:newkey,1:oldkey`, so old data still opens |
+
+Back up `EMAIL_ENCRYPTION_KEY` in a password manager. Without it, saved emails and names can't be read again.
+
+## Main network
+
+Not yet, on purpose. The website and the backend refuse to start on it. Real money needs an outside audit of the contract, legal advice, a trial with small limits, and a plan for problems.
+
+## The other parts
+
+- [breakday-contract](https://github.com/UseBreakday/breakday-contract): the lock
+- [breakday-frontend](https://github.com/UseBreakday/breakday-frontend): the web app
+- [breakday-backend](https://github.com/UseBreakday/breakday-backend): messages, reminders and history
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
+
+## Licence
+
+[MIT](LICENSE)
