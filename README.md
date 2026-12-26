@@ -65,6 +65,10 @@ The Testnet app is at **https://usedaybreak.org**. One [Render](https://render.c
 2. In Render, open **breakday-backend**, then **Environment**, and fill in `MAIL_API_KEY` and `MAIL_FROM`, such as `Breakday <hello@yourdomain.com>`.
 3. Make sure `MAIL_PROVIDER` is `resend`. Friends and reminders appear on the website by themselves.
 
+### Notifications
+
+Render makes `PUSH_KEY` by itself, and there is nothing to sign up for. Keep it the same for good: a new key turns notifications off for everyone until they turn them on again. On the free plan they can be late, because the backend sleeps.
+
 ### Watch it
 
 On a paid plan, add a repository variable on GitHub called `SITE_URL` with the website's address. The checks then run about every 30 minutes, and GitHub emails you when one fails. On the free plan, leave this off: it keeps the backend awake and uses up the free hours that all your services share.
