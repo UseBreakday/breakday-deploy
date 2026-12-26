@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 # Puts the website, the backend and its database on Render. The README has the steps.
 #
-# Render makes every key by itself. Emails start switched off, so nothing has to be typed in.
+# Set MAIL_API_KEY and MAIL_FROM in Render before enabling Resend.
 services:
   - type: web
     name: breakday
@@ -15,8 +15,7 @@ services:
     autoDeployTrigger: checksPass
     envVars:
       - { key: NODE_VERSION, value: "22" }
-      # Add this once emails are on. Until then, the website says friends are coming soon.
-      # - { key: VITE_API_URL, value: /api }
+      - { key: VITE_API_URL, value: /api }
     routes:
       # The backend answers through the website's own address, so browsers accept its sign-in cookie.
       - { type: rewrite, source: "/api/*", destination: "https://breakday-backend.onrender.com/*" }
@@ -44,7 +43,7 @@ services:
       - { key: WEB_URL, value: "https://usedaybreak.org" }
       # Render's own address keeps working too.
       - { key: ALLOWED_ORIGINS, value: "https://usedaybreak.org,https://breakday.onrender.com" }
-      - { key: MAIL_PROVIDER, value: "off" } # resend, once the two below are set in Render
+      - { key: MAIL_PROVIDER, value: resend }
       - { key: MAIL_API_KEY, sync: false }
       - { key: MAIL_FROM, sync: false }
       - { key: RPC_URL, value: "https://soroban-testnet.stellar.org" }
