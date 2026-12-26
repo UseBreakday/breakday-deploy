@@ -44,7 +44,7 @@ Then open http://localhost:4173. The first start takes a few minutes. Emails are
 
 ## Put it online
 
-One [Render](https://render.com) account runs the website, the backend and the database. Never paste a key into a chat, an issue or a file in this repo.
+The Testnet app is at **https://usedaybreak.org**. One [Render](https://render.com) account runs the website, the backend and the database. Never paste a key into a chat, an issue or a file in this repo.
 
 1. **Start it.** In Render, choose **New**, then **Blueprint**, and pick this repo. Leave the two email boxes empty for now. Render makes all the other keys itself.
 2. **Check the addresses.** If Render gives the services other addresses than the ones in `render.yaml`, correct `WEB_URL` and the `/api/*` route there.
@@ -52,7 +52,7 @@ One [Render](https://render.com) account runs the website, the backend and the d
 
    ```bash
    npm ci
-   npm run check -- https://breakday.onrender.com
+   npm run check -- https://usedaybreak.org
    ```
 
 ### Turn on emails and friends

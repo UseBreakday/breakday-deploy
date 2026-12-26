@@ -10,7 +10,7 @@ services:
     branch: main
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
-    # Render adds www by itself, and sends it here. WEB_URL below moves to this address once it works.
+    # Render adds www by itself, and sends it here.
     domains: [usedaybreak.org]
     autoDeployTrigger: checksPass
     envVars:
@@ -41,7 +41,9 @@ services:
     envVars:
       - { key: NODE_ENV, value: production }
       - { key: ROLE, value: all }
-      - { key: WEB_URL, value: "https://breakday.onrender.com" }
+      - { key: WEB_URL, value: "https://usedaybreak.org" }
+      # Render's own address keeps working too.
+      - { key: ALLOWED_ORIGINS, value: "https://usedaybreak.org,https://breakday.onrender.com" }
       - { key: MAIL_PROVIDER, value: "off" } # resend, once the two below are set in Render
       - { key: MAIL_API_KEY, sync: false }
       - { key: MAIL_FROM, sync: false }
