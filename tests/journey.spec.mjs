@@ -17,6 +17,8 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   const hold = async id => { await page.locator(id).scrollIntoViewIfNeeded(); await page.locator(id).dispatchEvent('pointerdown', { pointerType: 'mouse', button: 0 }); };
   const side = page.locator('#vault-side'), sheet = page.locator('#sheet');
   let token = '';
+  // A new badge can turn up at any moment.
+  await page.addLocatorHandler(page.getByRole('button', { name: 'Lovely' }), b => b.click());
 
   await test.step('plans first, then gets test money and locks a vault', async () => {
     await page.goto('/#vaults');
@@ -81,6 +83,23 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await expect(vaults.locator('.lead').first()).toContainText('about ₦');
     await page.goto('/#notices');
     await expect(page.locator('#v-notices')).toContainText('Tobi wrote: “Call me before');
+  });
+  await test.step('a saving plan and unspent money are kept, and only count what Stellar confirmed', async () => {
+    await page.goto('/#vault-0');
+    await side.getByRole('button', { name: 'Set a plan' }).click();
+    await page.getByLabel('How much each time, in dollars?').fill('2');
+    await page.getByRole('button', { name: 'Save the plan' }).click();
+    await expect(side).toContainText('$2 every week');
+    await page.goto('/#vaults');
+    await page.locator('#v-vaults').getByRole('button', { name: 'I didn’t spend it' }).click();
+    await page.getByLabel('How much, in dollars?').fill('1.50');
+    await page.getByRole('button', { name: 'Add it' }).click();
+    await expect(page.locator('#v-vaults .unspent')).toContainText('$1.50', CONFIRMED);
+    await expect(page.locator('#v-vaults h1')).toHaveText('$11.25');
+    await page.goto('/#vault-0');
+    await page.reload();
+    await connect();
+    await expect(side).toContainText('$2 every week');
   });
   await test.step('settings come back from the account on a new device', async () => {
     await page.goto('/#profile');
