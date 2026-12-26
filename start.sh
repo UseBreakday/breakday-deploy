@@ -13,10 +13,13 @@ if [ ! -f .env.local ]; then
     echo "SEP10_SIGNING_SECRET=$(openssl rand -base64 32)"
     echo "EMAIL_ENCRYPTION_KEY=$(openssl rand -base64 32)"
     echo "HASH_KEY=$(openssl rand -base64 32)"
+    echo "PUSH_KEY=$(openssl rand -base64 32)"
   } > .env.local
   echo "Made new keys in .env.local. They never leave this computer."
 fi
 
+# Added later, so an older .env.local may not have it.
+grep -q "^PUSH_KEY=" .env.local || echo "PUSH_KEY=$(openssl rand -base64 32)" >> .env.local
 ./compose.sh up --build --detach --wait
 echo
 echo "Breakday is running at http://localhost:4173"
