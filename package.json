@@ -1,0 +1,26 @@
+{
+  "name": "breakday-deploy",
+  "version": "0.1.0",
+  "description": "Runs, checks and puts Breakday online",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:UseBreakday/breakday-deploy",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:blueprint": "node scripts/check-blueprint.mjs",
+    "journey": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "axios": "1.23.0"
+  }
+}

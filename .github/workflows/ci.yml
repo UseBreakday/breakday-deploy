@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, because Testnet can change or be reset without us doing anything.
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  journey:
+    name: Whole journey on Testnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit
+      - run: shellcheck start.sh compose.sh
+      - run: npm run check:blueprint
+      - run: ./start.sh
+        env:
+          WEB_MODE: test
+      - run: npm run check -- http://localhost:4173
+      - run: npx playwright install --with-deps chromium
+      - run: npm run journey
+      - name: Show the logs
+        if: failure()
+        run: ./compose.sh logs --no-color --tail 150

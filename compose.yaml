@@ -1,0 +1,46 @@
+# Everything on one computer, talking to Testnet. Start it with ./start.sh
+name: breakday
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: breakday
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run ./start.sh}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d breakday"]
+      interval: 3s
+      retries: 20
+  backend:
+    build: https://github.com/UseBreakday/breakday-backend.git#${BACKEND_REF}
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db:5432/breakday
+      WEB_URL: http://localhost:4173
+      TRUSTED_PROXIES: "1"
+      RPC_URL: ${RPC_URL}
+      CONTRACT_ID: ${CONTRACT_ID}
+      CONTRACT_START_LEDGER: ${CONTRACT_START_LEDGER}
+      SEP10_SIGNING_SECRET: ${SEP10_SIGNING_SECRET}
+      EMAIL_ENCRYPTION_KEY: ${EMAIL_ENCRYPTION_KEY}
+      HASH_KEY: ${HASH_KEY}
+      MAIL_PROVIDER: log
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build:
+      context: web
+      args:
+        FRONTEND_REF: ${FRONTEND_REF}
+        MODE: ${WEB_MODE:-production}
+    environment:
+      API_PROXY: http://backend:8080
+    ports: ["127.0.0.1:4173:4173"]
+    depends_on:
+      backend: { condition: service_healthy }
+volumes:
+  data:

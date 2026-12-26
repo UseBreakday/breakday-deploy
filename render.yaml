@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Puts the backend and its database on Render. The README has the steps.
+#
+# Render makes every key by itself. It asks for three things:
+#   WEB_URL       the website's address, such as https://breakday.vercel.app
+#   MAIL_API_KEY  the key from resend.com
+#   MAIL_FROM     who emails come from, such as: Breakday <hello@yourdomain.com>
+services:
+  - type: web
+    name: breakday-backend
+    runtime: docker
+    repo: https://github.com/UseBreakday/breakday-backend
+    branch: main
+    region: frankfurt
+    # Free sleeps when nobody visits, which delays emails. See the README before people rely on it.
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: ROLE, value: all }
+      - { key: WEB_URL, sync: false }
+      - { key: MAIL_PROVIDER, value: resend }
+      - { key: MAIL_API_KEY, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: RPC_URL, value: "https://soroban-testnet.stellar.org" }
+      - { key: CONTRACT_ID, value: CDNW44BQFC3Z2P3C4VS66YCPOQME3M32WVJF7ZFL3LKDFUNAJFGIBGAV }
+      - { key: CONTRACT_START_LEDGER, value: "6447502" }
+      - { key: TRUSTED_PROXIES, value: "1" }
+      - { key: SEP10_SIGNING_SECRET, generateValue: true }
+      - { key: EMAIL_ENCRYPTION_KEY, generateValue: true }
+      - { key: HASH_KEY, generateValue: true }
+      - key: DATABASE_URL
+        fromDatabase: { name: breakday-db, property: connectionString }
+
+databases:
+  - name: breakday-db
+    databaseName: breakday
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "17"
+    # Nothing outside Render can reach it.
+    ipAllowList: []
