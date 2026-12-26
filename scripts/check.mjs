@@ -29,14 +29,15 @@ await check('the website opens, with its security headers', async () => {
   must(policy.includes("default-src 'none'") && policy.includes("frame-ancestors 'none'"), 'the content security policy is missing');
   must(local || r.headers.get('strict-transport-security'), 'strict transport security is missing');
 });
-await check('the website uses the contract we recorded', async () => {
+await check('the website uses the contracts we recorded', async () => {
   const page = await (await get('/')).text(), script = /src="(\/assets\/[^"]+\.js)"/.exec(page)?.[1];
   must(script, 'its script was not found');
-  must((await (await get(script)).text()).includes(versions.CONTRACT_ID), 'it points at another contract');
+  const text = await (await get(script)).text();
+  must(text.includes(versions.CONTRACT_ID) && text.includes(versions.VAULTS_CONTRACT_ID), 'it points at another contract');
 });
-await check('the contract on Testnet is the code we tested', async () => {
-  const wasm = await new rpc.Server(versions.RPC_URL).getContractWasmByContractId(versions.CONTRACT_ID);
-  must(createHash('sha256').update(wasm).digest('hex') === versions.CONTRACT_WASM_SHA256, 'its fingerprint is different');
+for (const [name, key] of [['the first contract', ''], ['the second contract', 'VAULTS_']]) await check(`${name} on Testnet is the code we tested`, async () => {
+  const wasm = await new rpc.Server(versions.RPC_URL).getContractWasmByContractId(versions[`${key}CONTRACT_ID`]);
+  must(createHash('sha256').update(wasm).digest('hex') === versions[`${key}CONTRACT_WASM_SHA256`], 'its fingerprint is different');
 }, 3);
 // A sleeping host needs a minute to wake up, and then a moment to catch up.
 await check('the backend is up to date with Testnet', async () => {
@@ -49,7 +50,7 @@ await check('signing in starts, on Testnet', async () => {
   must(r.status === 200 && body.transaction && body.networkPassphrase === TESTNET, `it answered ${r.status}`);
 });
 await check('private pages need a sign-in', async () => {
-  for (const path of ['/api/v1/me', '/api/v1/vaults', '/api/v1/vaults/0/messages']) must((await get(path)).status === 401, `${path} answered without one`);
+  for (const path of ['/api/v1/me', '/api/v1/vaults', '/api/v1/vaults/0/messages', '/api/v1/added', '/api/v1/cards']) must((await get(path)).status === 401, `${path} answered without one`);
 });
 await check('other websites are refused', async () => {
   const r = await get('/api/v1/auth/signout', { method: 'POST', headers: { origin: 'https://evil.example' } });

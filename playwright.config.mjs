@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 480_000,
+  timeout: 720_000,
   expect: { timeout: 30_000 },
   // Testnet is shared and sometimes busy, so one more try is fair. Each try uses a new wallet.
   retries: process.env.CI ? 1 : 0,
