@@ -5,7 +5,7 @@ ARG FRONTEND_REF
 ARG MODE=production
 WORKDIR /app
 ADD https://github.com/UseBreakday/breakday-frontend.git#${FRONTEND_REF} .
-RUN npm ci && VITE_API_URL=/api npx vite build --mode "$MODE"
+RUN npm ci && VITE_API_URL=/api npx vite build --mode "$MODE" && install -d -o node node_modules/.vite-temp
 USER node
 EXPOSE 4173
 HEALTHCHECK --interval=5s --timeout=3s --start-period=20s CMD wget -qO- http://127.0.0.1:4173 >/dev/null || exit 1
