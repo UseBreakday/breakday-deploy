@@ -61,6 +61,10 @@ Recruit consenting students and renters separately. Use sample funds first. Ask 
 
 Record anonymous task counts, time, help needed and comprehension. Separate sample sessions from signed Testnet sessions. Report cancellations out of requests and successful deposits out of attempts. Include sample size and dates. Never collect keys, identifiers or balances. Obtain separate consent before quoting anyone. A short usability study cannot establish long-term saving outcomes.
 
+## Simulated transfers and the Founding 100
+
+The website lets people try deposits and withdrawals shown in NGN, USD or GHS. No bank or Mobile Money payment happens, and only test USDC moves. People can also join the [Founding 100](https://usedaybreak.org/#founding), a group of early testers whose totals are public and carry no names.
+
 ## How the parts fit
 
 ```mermaid
@@ -114,7 +118,7 @@ The Testnet app is at **https://usedaybreak.org**. One [Render](https://render.c
 ### Emails
 
 1. In [Resend](https://resend.com), add a domain you own and follow its steps to verify it. Then make an API key that can only send. Without your own domain, Resend only delivers to your own address, which is enough for a first try.
-2. In Render, open **breakday-backend**, then **Environment**, and fill in `MAIL_API_KEY` and `MAIL_FROM`, such as `Breakday <hello@yourdomain.com>`.
+2. In Render, open **breakday-backend**, then **Environment**, and fill in `MAIL_API_KEY` and `MAIL_FROM`, such as `Breakday <hello@yourdomain.com>`. Founding 100 feedback is sent to `FEEDBACK_EMAIL`, which `render.yaml` sets to `hello@usedaybreak.org`. Change it for your own copy.
 3. Make sure `MAIL_PROVIDER` is `resend`. Friends and reminders appear on the website by themselves.
 
 ### Notifications
