@@ -11,6 +11,29 @@ Runs all of Breakday on your computer, tests it from start to finish, and puts i
 
 > **Testnet only.** It uses test money. The contracts haven't been audited, and nothing here can put it on the main network.
 
+## Try a waiting vault
+
+Open [Breakday](https://usedaybreak.org) and choose **Try demo**. Open School fees, request early access and cancel with **Keep it shut**. The original opening date returns. Request again and skip two days to see the payout. Only the sample can skip time. Its emergency share is a separate feature.
+
+[Follow the Testnet receipts](https://usedaybreak.org/proof.html) for the December 27 tuition example. The two deposits, early request and cancellation are ledger entries. The rejection was simulated. The older payout is from a different vault. Testnet can reset.
+
+| Component | Source |
+| --- | --- |
+| Wallet, weekly saving insights and UI | [Frontend](https://github.com/UseBreakday/breakday-frontend) |
+| History and reminders | [Backend](https://github.com/UseBreakday/breakday-backend) |
+| Withdrawal rules and authorization tests | [Contracts](https://github.com/UseBreakday/breakday-contract) |
+| Local integration and contract IDs | [Pinned versions](versions.env) |
+
+### Reproduce a full payout on Testnet
+
+Use a new test wallet you can access again. Keep credentials off recordings. Create a waiting vault with the earliest supported future date. Record the contract ID, vault ID, owner, opening time and both deposit hashes. Confirm the displayed balance after reloading. Before maturity, verify that immediate opening is unavailable, request early access, refresh and cancel. Record the restored date. After maturity, sign the withdrawal once and check the same vault is closed, its balance is zero and the owner received the full amount. Record the payout hash. Never change the device clock to simulate ledger time.
+
+### Usability study
+
+Recruit consenting students and renters separately. Use sample funds first. Ask each person to save towards tuition or rent, explain when the money becomes available, request access, then decide whether to cancel. Avoid coaching until they finish. Ask what they expected, what surprised them and when a wait would be harmful.
+
+Record anonymous task counts, time, help needed and comprehension. Separate sample sessions from signed Testnet sessions. Report cancellations out of requests and successful deposits out of attempts. Include sample size and dates. Never collect keys, identifiers or balances. Obtain separate consent before quoting anyone. A short usability study cannot establish long-term saving outcomes.
+
 ## How the parts fit
 
 ```mermaid
