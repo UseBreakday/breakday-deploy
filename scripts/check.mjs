@@ -39,6 +39,13 @@ for (const [name, key] of [['the first contract', ''], ['the second contract', '
   const wasm = await new rpc.Server(versions.RPC_URL).getContractWasmByContractId(versions[`${key}CONTRACT_ID`]);
   must(createHash('sha256').update(wasm).digest('hex') === versions[`${key}CONTRACT_WASM_SHA256`], 'its fingerprint is different');
 }, 3);
+await check('the website can be installed, and opens offline', async () => {
+  const app = await (await get('/manifest.webmanifest')).json(), worker = await get('/sw.js'), code = await worker.text();
+  must(app.display === 'standalone' && app.icons.length >= 3, 'its description is wrong');
+  must(/javascript/.test(worker.headers.get('content-type') ?? '') && !code.includes('__FILES__'), 'its offline worker is wrong');
+  // One missing file is enough to stop the whole thing from working offline.
+  for (const file of JSON.parse(/FILES = (\[.*?\]);/.exec(code)[1])) must((await get(file)).status === 200, `${file} is missing`);
+});
 // A sleeping host needs a minute to wake up, and then a moment to catch up.
 await check('the backend is up to date with Testnet', async () => {
   const r = await get('/api/readyz'), body = await r.json().catch(() => null);
@@ -48,6 +55,9 @@ await check('the backend is up to date with Testnet', async () => {
 await check('signing in starts, on Testnet', async () => {
   const r = await get(`/api/v1/auth/challenge?address=${ANYONE}`), body = await r.json();
   must(r.status === 200 && body.transaction && body.networkPassphrase === TESTNET, `it answered ${r.status}`);
+});
+await check('notifications are ready', async () => {
+  must(/^[\w-]{87}$/.test((await (await get('/api/v1/features')).json()).push ?? ''), 'they are off');
 });
 await check('private pages need a sign-in', async () => {
   for (const path of ['/api/v1/me', '/api/v1/vaults', '/api/v1/vaults/0/messages', '/api/v1/added', '/api/v1/cards']) must((await get(path)).status === 401, `${path} answered without one`);

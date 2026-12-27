@@ -21,7 +21,7 @@ services:
       - { type: rewrite, source: "/api/*", destination: "https://breakday-backend.onrender.com/*" }
     # The same headers as vercel.json in breakday-frontend. A test compares them.
     headers:
-      - { path: "/*", name: Content-Security-Policy, value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }
+      - { path: "/*", name: Content-Security-Policy, value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }
       - { path: "/*", name: Referrer-Policy, value: "no-referrer" }
       - { path: "/*", name: X-Content-Type-Options, value: "nosniff" }
       - { path: "/*", name: Permissions-Policy, value: "camera=(), microphone=(), geolocation=(), payment=()" }
@@ -55,6 +55,8 @@ services:
       - { key: SEP10_SIGNING_SECRET, generateValue: true }
       - { key: EMAIL_ENCRYPTION_KEY, generateValue: true }
       - { key: HASH_KEY, generateValue: true }
+      # Signs notifications. Changing it turns them off for everyone, until they turn them on again.
+      - { key: PUSH_KEY, generateValue: true }
       - key: DATABASE_URL
         fromDatabase: { name: breakday-db, property: connectionString }
 

@@ -29,6 +29,7 @@ services:
       SEP10_SIGNING_SECRET: ${SEP10_SIGNING_SECRET}
       EMAIL_ENCRYPTION_KEY: ${EMAIL_ENCRYPTION_KEY}
       HASH_KEY: ${HASH_KEY}
+      PUSH_KEY: ${PUSH_KEY:-}
       MAIL_PROVIDER: log
     depends_on:
       db: { condition: service_healthy }
