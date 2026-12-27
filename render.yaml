@@ -46,6 +46,7 @@ services:
       - { key: MAIL_PROVIDER, value: resend }
       - { key: MAIL_API_KEY, sync: false }
       - { key: MAIL_FROM, sync: false }
+      - { key: FEEDBACK_EMAIL, value: hello@usedaybreak.org }
       - { key: RPC_URL, value: "https://soroban-testnet.stellar.org" }
       - { key: CONTRACT_ID, value: CDNW44BQFC3Z2P3C4VS66YCPOQME3M32WVJF7ZFL3LKDFUNAJFGIBGAV }
       - { key: CONTRACT_START_LEDGER, value: "6447502" }
