@@ -9,22 +9,24 @@
 
 Runs all of Breakday on your computer, tests it from start to finish, and puts it online.
 
-> **Testnet only.** It uses test money. The contract hasn't been audited, and nothing here can put it on the main network.
+> **Testnet only.** It uses test money. The contracts haven't been audited, and nothing here can put it on the main network.
 
 ## How the parts fit
 
 ```mermaid
 flowchart LR
   P[Person] --> W[Website]
-  P --> K[Their wallet]
-  W -->|save, open| C[Contract on Stellar]
+  P --> K[Their wallet app or passkey]
+  K -->|approves| W
+  W -->|save, open| C[Two contracts on Stellar]
   W -->|/api| B[Backend]
   B -->|reads only| C
   B --> D[(Database)]
   B -->|email| F[Friend]
+  B -->|notifications| P
 ```
 
-Money only ever moves between a person's wallet and the contract. The backend can't touch it. If the backend stops, people can still save and open their vaults.
+Savings only ever move between people's wallets and the contracts, and people can also send USDC to another wallet. They approve each one themselves. The backend can't touch any of it. If the backend stops, people can still save and open their vaults.
 
 ## Run it on your computer
 
@@ -94,7 +96,7 @@ Request limits count each visitor's address. `TRUSTED_PROXIES` is 3 because that
 
 ## What the tests cover
 
-`npm run journey` uses the real website, the real backend and the real contract, with a new throwaway wallet each time. It locks a vault, invites a friend, asks to open early, reads the friend's message, keeps the vault shut, and erases everything. To run it yourself:
+`npm run journey` uses the real website, the real backend and the real contract, with a new throwaway wallet each time. It locks a vault, invites a friend, asks to open early, reads the friend's message, and keeps the vault shut. It also adds money, sets a saving plan, saves with a group, lets someone else add money, and gives a gift. Then it erases everything. To run it yourself:
 
 ```bash
 WEB_MODE=test ./start.sh
@@ -102,7 +104,7 @@ npm ci && npx playwright install chromium
 npm run journey
 ```
 
-It doesn't cover real wallets or real email delivery. Try both by hand before inviting anyone.
+It doesn't cover real wallets, joining with a passkey, notifications or real email delivery. The website's own tests cover passkeys with a simulated device. Try all four by hand before inviting anyone.
 
 ## When something goes wrong
 
@@ -119,7 +121,7 @@ Back up `EMAIL_ENCRYPTION_KEY` in a password manager. Without it, saved emails a
 
 ## Main network
 
-Not yet, on purpose. The website and the backend refuse to start on it. Real money needs an outside audit of the contract, legal advice, a trial with small limits, and a plan for problems.
+Not yet, on purpose. The website and the backend refuse to start on it. Real money needs an outside audit of the contracts and the passkey wallet, legal advice, a trial with small limits, and a plan for problems.
 
 ## The other parts
 
