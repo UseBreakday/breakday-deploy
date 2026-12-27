@@ -11,6 +11,33 @@ Runs all of Breakday on your computer, tests it from start to finish, and puts i
 
 > **Testnet only.** It uses test money. The contracts haven't been audited, and nothing here can put it on the main network.
 
+### Five-minute volunteer test
+
+Use **Try demo** at [usedaybreak.org](https://usedaybreak.org). No sign-up or personal funds are needed. Please try the tasks before reading the walkthrough below.
+
+1. Imagine tuition is due next term. Find School fees and add a small sample deposit.
+2. You need the entire balance sooner. Try requesting access. When would the full amount be available?
+3. You found another way to cover the expense. Try keeping the money saved. What happened to the date?
+
+[Email your observations](mailto:hello@usedaybreak.org?subject=Breakday%20usability%20feedback) to hello@usedaybreak.org. For each task, say whether you finished alone, needed help or got stuck. Include your answers, what confused you and whether you would use this for a real bill. Mention whether you used a phone or computer. Never include keys, wallet addresses, real balances or personal documents. Email reveals your sender address. Participation is voluntary and quoting you publicly requires separate permission.
+
+### Verified payout from one waiting vault
+
+27 December 2026 · Stellar Testnet · Direct contract calls with a disposable wallet. A short opening time allowed the test to run on the actual ledger clock. The public date picker was not used.
+
+Contract `CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G`  
+Owner `GAQ3VIECYEJ7NAFK7KAJPU3BDRQKONBK5CP5XV6JCLE5CSQHGGS7HDRM` · Vault 0 · Scheduled opening 13:51:35 UTC
+
+| UTC | Action in test USDC | Ledger |
+| --- | --- | --- |
+| 13:49:15 | [Create and deposit 5](https://stellar.expert/explorer/testnet/tx/31d95d68792b00926352631f946cc281a80fdfd90195fe906d048c2fca48d0c0) | 6471139 |
+| 13:49:25 | [Deposit 2](https://stellar.expert/explorer/testnet/tx/fb5e0f8424bcbded252dd87be44a3db6b835961b94150e63d7bb1ebe360cdd0f) | 6471141 |
+| 13:49:40 | [Request early access](https://stellar.expert/explorer/testnet/tx/88ed55841682e9c49b1d5267e23cc8a8c48888a9cd10875727b7965e42683023) | 6471144 |
+| 13:49:50 | [Cancel request](https://stellar.expert/explorer/testnet/tx/6c8ca49c4299dd1b8c02e3f7d0a3272374561d19e9301d4945d0f36396c73018) | 6471146 |
+| 13:51:55 | [Withdraw 7 at maturity](https://stellar.expert/explorer/testnet/tx/70d05318c098d2b7fb10d902b5de499320310ff4ef8c3ee402564fa6b809faf6) | 6471171 |
+
+Before requesting access, an unsigned opening simulation returned StillShut (error 5). No failed transaction was broadcast. The request was capped at the original maturity because less than 48 hours remained. After cancellation, the pending request was empty and 7 remained locked. After payout the same vault was closed with zero balance. The owner’s test USDC balance went from 10 to 3 and back to 10. Testnet records may expire.
+
 ## Try a waiting vault
 
 Open [Breakday](https://usedaybreak.org) and choose **Try demo**. Open School fees, request early access and cancel with **Keep it shut**. The original opening date returns. Request again and skip two days to see the payout. Only the sample can skip time. Its emergency share is a separate feature.
