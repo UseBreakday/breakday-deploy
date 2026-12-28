@@ -11,6 +11,42 @@ Runs all of Breakday on your computer, tests it from start to finish, and puts i
 
 > **Testnet only.** It uses test money. The contracts haven't been audited, and nothing here can put it on the main network.
 
+## Full Orbit review
+
+Breakday lets students and renters choose how they can access savings before they deposit. A tuition saver who requests money for a repair can change their mind and keep the original due date. Soroban enforces the rule even outside the website.
+
+[Try the app](https://usedaybreak.org) · [100-second demo](https://usedaybreak.org/full-orbit.mp4) · [Captions](https://usedaybreak.org/full-orbit.srt) · [Verify the payout](https://usedaybreak.org/proof.html)
+
+1. **Explore a sample.** Select Try demo → School fees → Ask to open it early → Keep it shut. Confirm the date returns. This Emergency sample also permits a separate one-time share of up to 25%. Only the sample can skip time.
+2. **Verify a different vault.** Select Verify on Stellar on the proof page. Five Horizon receipts cover the same Wait vault from creation to payout. A read-only Soroban simulation checks the final state. No wallet or keys needed. The short maturity tested a real ledger deadline, not a full 48-hour wait.
+3. **Inspect the rules.** The [current Rust contract](https://github.com/UseBreakday/breakday-contract/blob/a2c654fca54dd2a9775708ba3e08dbb41a5fc71a/contracts/vaults/src/lib.rs) requires owner authorization for early requests, cancellation, withdrawals and opening. Friends can encourage or contribute without acquiring withdrawal rights. The [contract tests](https://github.com/UseBreakday/breakday-contract/blob/a2c654fca54dd2a9775708ba3e08dbb41a5fc71a/contracts/vaults/src/test.rs) cover signatures, cancellation just before release, single payout and balance conservation.
+
+| Rule | Before the chosen date |
+| --- | --- |
+| Flexible | Withdraw immediately. |
+| Wait | Request the balance. Cancel while pending or sign to withdraw when the earlier of 48 hours and maturity arrives. |
+| Emergency | Use one predefined share of 10%, 25% or 50%, or request the full balance with a wait. |
+| Strict | No early withdrawal. |
+
+### How to run
+
+With Git, Docker Compose v2 and OpenSSL installed, run the following in a new directory. The startup script generates the local configuration. Visit http://localhost:4173 and choose Try demo.
+
+```sh
+git clone https://github.com/UseBreakday/breakday-deploy
+cd breakday-deploy
+./start.sh
+```
+
+To verify the public receipts independently with Node 22+, run `npm ci && node scripts/verify-vault.mjs` in this repo. The script checks the Testnet transaction hashes against decoded envelopes, source account, method, parameters, contract, success and ledger numbers. It then reads the closed vault. Nothing is signed or submitted. A reset or unavailable network can prevent verification.
+
+### Evidence and limitations
+
+- The [live pilot counter](https://usedaybreak.org/api/v1/founding) reports enrolled wallets. On 28 December at 14:13 WAT there were four enrolled, three funded, one with a top-up and zero feedback responses. Multiple wallets can belong to one person. We have yet to establish retention or demand for cancellation. The team’s payout test is separate.
+- Bank and Mobile Money flows are simulations. Only test USDC moves on Stellar. Physical-phone passkey testing and an independent audit remain outstanding. Vault names and amounts are public. Use generic names.
+- Full Orbit work is traceable through [frontend history](https://github.com/UseBreakday/breakday-frontend/commits/4babdac9fe4254f17560f35bb9a1f8071ecf3280/), [backend history](https://github.com/UseBreakday/breakday-backend/commits/851945689f2bccbc80be5b55913f3c076000c3bd/), [contract history](https://github.com/UseBreakday/breakday-contract/commits/a2c654fca54dd2a9775708ba3e08dbb41a5fc71a/) and [deployment history](https://github.com/UseBreakday/breakday-deploy/commits/main/). The Docker build uses the revisions in [versions.env](versions.env). AI assisted development, testing, documentation and narration.
+- Check the latest [frontend tests](https://github.com/UseBreakday/breakday-frontend/actions/workflows/ci.yml), [backend tests](https://github.com/UseBreakday/breakday-backend/actions/runs/52263348293), [Rust tests](https://github.com/UseBreakday/breakday-contract/actions/runs/52115287224) and [Docker Testnet journey](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml).
+
 ### Five-minute volunteer test
 
 Use **Try demo** at [usedaybreak.org](https://usedaybreak.org). No sign-up or personal funds are needed. Please try the tasks before reading the walkthrough below.
@@ -42,7 +78,7 @@ Before requesting access, an unsigned opening simulation returned StillShut (err
 
 Open [Breakday](https://usedaybreak.org) and choose **Try demo**. Open School fees, request early access and cancel with **Keep it shut**. The original opening date returns. Request again and skip two days to see the payout. Only the sample can skip time. Its emergency share is a separate feature.
 
-[Follow the Testnet receipts](https://usedaybreak.org/proof.html) for the December 27 tuition example. The two deposits, early request and cancellation are ledger entries. The rejection was simulated. The older payout is from a different vault. Testnet can reset.
+[Follow the Testnet receipts](https://usedaybreak.org/proof.html) for the December 27 tuition example. The deposits, early request, cancellation and payout are five ledger entries for one Wait vault. The rejected opening was simulated. Testnet can reset.
 
 | Component | Source |
 | --- | --- |
