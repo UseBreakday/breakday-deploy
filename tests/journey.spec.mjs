@@ -14,7 +14,6 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   await page.addInitScript(() => { if (!localStorage.getItem('breakday-settings')) localStorage.setItem('breakday-settings', JSON.stringify({ toured: true, currency: 'NGN' })); });
   await page.exposeFunction('__sign', xdr => { const tx = TransactionBuilder.fromXDR(xdr, TESTNET); tx.sign(key); return tx.toXDR(); });
   const connect = () => page.evaluate(a => window.useWallet(a, x => window.__sign(x)), me);
-  const hold = async id => { await page.locator(id).scrollIntoViewIfNeeded(); await page.locator(id).dispatchEvent('pointerdown', { pointerType: 'mouse', button: 0 }); };
   const side = page.locator('#vault-side'), sheet = page.locator('#sheet');
   let token = '';
   // New vaults are in the second contract, which the app numbers from here.
@@ -38,7 +37,8 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await page.locator('#new-low').getByRole('button', { name: 'Get test money' }).click();
     await page.getByRole('button', { name: 'Get 50 test USDC' }).click();
     await expect(page.locator('#shut-it')).toBeVisible(CONFIRMED);
-    await hold('#shut-it');
+    await page.locator('#shut-it').click();
+    await sheet.getByRole('button', {name: 'Confirm lock'}).click();
     await expect(side.locator('h1')).toHaveText('Rent', CONFIRMED);
   });
   await test.step('signs in and invites a friend, who gets one email', async () => {
