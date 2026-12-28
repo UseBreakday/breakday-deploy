@@ -27,7 +27,8 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await page.goto('/#vaults');
     await connect();
     await page.locator('a.v.add').click();
-    for (let i = 0; i < 3; i++) await page.locator('[data-do=next]').click();
+    await page.locator('.goal-card[data-offset="0"]').click();
+    for (let i = 0; i < 2; i++) await page.locator('[data-do=next]').click();
     await expect(page.locator('#new-low h1')).toHaveText('What if you need it sooner?');
     await page.getByRole('radio', { name: /Emergency/ }).click();
     await page.locator('[data-do=next]').click();
