@@ -32,6 +32,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await expect(page.locator('#new-low h1')).toHaveText('What if you need it sooner?');
     await page.getByRole('radio', { name: /Emergency/ }).click();
     await page.locator('[data-do=next]').click();
+    await page.getByLabel('Deposit currency').selectOption('USD');
     await page.getByLabel('Or type the amount in dollars').fill('6.50');
     await page.locator('[data-do=next]').click();
     await page.locator('#new-low').getByRole('button', { name: 'Get test money' }).click();
@@ -81,12 +82,19 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     const vaults = page.locator('#v-vaults');
     await page.goto('/#vaults');
     await vaults.getByRole('button', { name: 'Add money' }).click();
-    await page.getByLabel('How much, in dollars?').fill('3.25');
+    await sheet.getByText('Save from my wallet').click();
+    await sheet.getByLabel('How much, in dollars?').fill('3.25');
     await page.getByRole('button', { name: 'Add it' }).click();
-    await expect(vaults.locator('h1')).toHaveText('$9.75', CONFIRMED);
+    await expect(vaults.locator('.summary-panel small').first()).toContainText('$9.75 in test USDC', CONFIRMED);
+    await expect(vaults.locator('h1')).toContainText('₦');
     await expect(vaults.locator('.log')).toContainText('Put in $3.25', CONFIRMED);
-    await expect(vaults.locator('.strip')).toContainText('Put in this month$9.75');
-    await expect(vaults.locator('.lead').first()).toContainText('about ₦');
+    await page.goto('/#profile');
+    await page.locator('[data-panel=display] summary').click();
+    await page.locator('[data-pref=currency]').selectOption('USD');
+    await page.goto('/#vaults');
+    await expect(vaults.locator('h1')).toHaveText('$9.75', CONFIRMED);
+    await page.goto('/#insights');
+    await expect(page.locator('#v-insights .strip').first()).toContainText('Put in$9.75', CONFIRMED);
     await page.goto('/#notices');
     await expect(page.locator('#v-notices')).toContainText('Tobi wrote: “Call me before');
   });
@@ -97,16 +105,20 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await page.getByRole('button', { name: 'Save the plan' }).click();
     await expect(side).toContainText('$2 every week');
     await page.goto('/#vaults');
-    await page.locator('#v-vaults').getByRole('button', { name: 'I didn’t spend it' }).click();
+    await page.locator('#v-vaults').getByText('Explore', {exact: true}).click();
+    await page.locator('#v-explore [data-act=skip]').click();
     await page.getByLabel('How much, in dollars?').fill('1.50');
     await page.getByRole('button', { name: 'Add it' }).click();
-    await expect(page.locator('#v-vaults .unspent')).toContainText('$1.50', CONFIRMED);
+    await page.goto('/#explore');
+    await expect(page.locator('#v-explore .unspent')).toContainText('$1.50', CONFIRMED);
+    await page.goto('/#vaults');
     await expect(page.locator('#v-vaults h1')).toHaveText('$11.25');
     await again();
     await expect(side).toContainText('$2 every week');
   });
   await test.step('settings come back from the account on a new device', async () => {
     await page.goto('/#profile');
+    await page.locator('[data-panel=edit] summary').click();
     await page.getByLabel('What should we call you?').fill('Ada');
     const stored = page.waitForResponse(r => r.url().endsWith('/v1/me/settings') && r.request().method() === 'PUT' && r.ok());
     await page.getByLabel('What should we call you?').blur();
@@ -181,6 +193,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   });
   await test.step('erasing removes it all, and the friend’s link stops working', async () => {
     await page.goto('/#profile');
+    await page.locator('[data-panel=privacy] summary').click();
     await page.locator('#v-profile').getByRole('button', { name: 'Erase what' }).click();
     await sheet.getByRole('button', { name: 'Erase it', exact: true }).click();
     await expect(page.locator('#v-profile h1')).toHaveText('You');
