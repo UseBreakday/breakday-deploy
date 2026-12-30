@@ -11,6 +11,29 @@ Runs all of Breakday on your computer, tests it from start to finish, and puts i
 
 > **Testnet only.** It uses test money. The contracts haven't been audited, and nothing here can put it on the main network.
 
+## For judges
+
+**A student can undo a panic withdrawal of tuition money.** They ask for their savings early, find another way to pay, and cancel. The original date stands, and the contract enforces it even without our website.
+
+**[Try it on Stellar Testnet](https://usedaybreak.org/judge/#live)**: one click, no wallet, about three minutes.
+
+| Criterion | What to check | Proof |
+| --- | --- | --- |
+| Working product (30) | Create, request early, cancel, withdraw at maturity | [Live run](https://usedaybreak.org/judge/#live) · [App](https://usedaybreak.org) · [100-second demo](https://usedaybreak.org/full-orbit.mp4) |
+| Innovation (25) | An early request waits up to 48 hours and can be taken back. The owner picks the rule before depositing | [Rules](#full-orbit-review) · [Contract](https://github.com/UseBreakday/breakday-contract/blob/a2c654fca54dd2a9775708ba3e08dbb41a5fc71a/contracts/vaults/src/lib.rs) |
+| Market fit (25) | Students and renters who save for a fixed bill, starting with Nigeria and Ghana. Demand is not yet proven | [Why this, pilot numbers and next test](VERIFICATION.md#why-test-cancellation) |
+| Code quality (20) | Contract tests, app tests, and a full Testnet journey in CI | [Contract](https://github.com/UseBreakday/breakday-contract/actions/workflows/ci.yml) · [Backend](https://github.com/UseBreakday/breakday-backend/actions/workflows/ci.yml) · [Frontend](https://github.com/UseBreakday/breakday-frontend/actions/workflows/ci.yml) · [Journey](https://github.com/UseBreakday/breakday-deploy/actions/workflows/ci.yml) |
+
+### How it differs
+
+| | If you want the money early | Who can receive it |
+| --- | --- | --- |
+| Fixed-date lock, such as PiggyVest SafeLock | [Not possible before maturity](https://piggyvest.com/faq) | The saver |
+| Habit stake, such as [StakeHabit](https://github.com/chainsmt/stakehabit) | A different goal: money is staked on a daily habit | The player who wins |
+| Breakday Wait vault | Ask, then wait up to 48 hours. Cancel any time while waiting | Only the owner |
+
+Breakday runs on test money, pays no interest and has not been audited.
+
 ## Full Orbit review
 
 **[Verification guide](VERIFICATION.md)** · [Run two vaults on Stellar Testnet](https://usedaybreak.org/judge/#live) · [Try cancellation locally](https://usedaybreak.org/judge/)
