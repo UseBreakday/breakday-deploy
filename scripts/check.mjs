@@ -32,8 +32,20 @@ await check('the website opens, with its security headers', async () => {
 await check('the website uses the contracts we recorded', async () => {
   const page = await (await get('/')).text(), script = /src="(\/assets\/[^"]+\.js)"/.exec(page)?.[1];
   must(script, 'its script was not found');
-  const text = await (await get(script)).text();
-  must(text.includes(versions.CONTRACT_ID) && text.includes(versions.VAULTS_CONTRACT_ID), 'it points at another contract');
+  // The build splits the app into several files, so read every script the first one leads to.
+  const seen = new Set(), next = [script];
+  let code = '';
+  while (next.length) {
+    const path = next.pop();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const r = await get(path);
+    must(r.status === 200, `${path} is missing`);
+    const text = await r.text();
+    code += text;
+    for (const [, file] of text.matchAll(/["'`](?:\.\/|\/?assets\/)([\w.-]+\.js)["'`]/g)) next.push(`/assets/${file}`);
+  }
+  must(code.includes(versions.CONTRACT_ID) && code.includes(versions.VAULTS_CONTRACT_ID), 'it points at another contract');
 });
 for (const [name, key] of [['the first contract', ''], ['the second contract', 'VAULTS_']]) await check(`${name} on Testnet is the code we tested`, async () => {
   const wasm = await new rpc.Server(versions.RPC_URL).getContractWasmByContractId(versions[`${key}CONTRACT_ID`]);
