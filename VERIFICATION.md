@@ -55,16 +55,17 @@ flowchart TD
 
 ## Reproduce the checks
 
-With Git and Node 22+, verify the separate 27 December Wait vault without signing:
+With Git and Node 22+, verify both recordings without a wallet. The first command after installation checks the eight receipts above and reads both vaults. The second checks the separate 27 December Wait vault.
 
 ```sh
 git clone https://github.com/UseBreakday/breakday-deploy
 cd breakday-deploy
 npm ci
+node scripts/verify-vault.mjs --review
 node scripts/verify-vault.mjs
 ```
 
-Expected sequence: create → deposit → ask_early → cancel_early → open. The [verifier](scripts/verify-vault.mjs) decodes transaction envelopes, checks the source, contract, arguments, hashes and ledgers, then reads vault 0. Expect 7 test USDC saved, zero remaining and closed. Its short maturity alone cannot demonstrate a two-day shift.
+For 27 December, expect this sequence. create → deposit → ask_early → cancel_early → open. The [verifier](scripts/verify-vault.mjs) decodes transaction envelopes, checks the source, contract, arguments, hashes and ledgers, then reads vault 0. Expect 7 test USDC saved, zero remaining and closed. Its short maturity alone cannot demonstrate a two-day shift.
 
 With Docker Compose v2 and OpenSSL, run `./start.sh` here, open [localhost](http://localhost:4173/judge/) and stop with `./compose.sh down`. For the opt-in browser test, run these commands from a separate directory:
 
@@ -88,6 +89,8 @@ BREAKDAY_LIVE_RUN=1 npx playwright test testnet-review --project=computer -g 'op
 Browser counts include desktop and phone emulation. The new [review tests](https://github.com/UseBreakday/breakday-frontend/blob/main/tests/e2e/testnet-review.spec.ts) cover failed network access and voluntary feedback on both. The live two-vault run is opt-in and separate from normal CI.
 
 ## Why test cancellation?
+
+In a [study of withdrawal restrictions](https://www.nber.org/papers/w21474), participants allocated more to the most restrictive commitment account when rates were equal. [Research summarized by J-PAL](https://www.povertyactionlab.org/sites/default/files/publication/FORUM2.pdf#page=18) also examined separate accounts for goals such as education in Ghana. These findings motivate testing a named goal with a rule the saver chooses. Whether a reversible 48-hour pause works for tuition and rent is still an open question.
 
 [PiggyVest SafeLock](https://www.piggyvest.com/safelock) illustrates saving to a fixed date. [Cowrywise](https://help.cowrywise.com/en/articles/1624208-types-of-savings-plans-on-cowrywise) describes separate regular and emergency plans. Breakday asks whether a student or renter could keep one goal intact by choosing the rules up front. A saver can reserve a limited emergency share and still have time to reconsider a full withdrawal. Soroban enforces those choices on the same vault.
 
