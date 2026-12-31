@@ -21,7 +21,7 @@ for (const ref of new Set([site.branch, pin].filter(Boolean))) {
 }
 for (const { key, value } of backend.envVars) {
   if (/KEY|SECRET/.test(key) && value) problems.push(`${key} must never be written in the file`);
-  if (['CONTRACT_ID', 'CONTRACT_START_LEDGER', 'VAULTS_CONTRACT_ID', 'RPC_URL'].includes(key) && !file('versions.env').includes(`\n${key}=${value}\n`)) problems.push(`${key} is different in versions.env`);
+  if (['CONTRACT_ID', 'CONTRACT_START_LEDGER', 'VAULTS_CONTRACT_ID', 'AUTO_CONTRACT_ID', 'RPC_URL'].includes(key) && !file('versions.env').includes(`\n${key}=${value}\n`)) problems.push(`${key} is different in versions.env`);
 }
 console.log(problems.length ? problems.join('\n') : 'render.yaml is fine.');
 process.exit(problems.length ? 1 : 0);

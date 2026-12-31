@@ -209,6 +209,15 @@ Move both to a paid plan before anyone depends on the emails.
 
 Request limits count each visitor's address. `TRUSTED_PROXIES` is 3 because that was measured through the website on Render. Measure it again after moving to another host: `x-ratelimit-remaining` should fall by exactly one each time the same visitor asks. The limits are looser for anyone who calls the backend's own address directly, so the limits on invitations and messages are kept in the database instead.
 
+### Turn on automatic saving
+
+The backend pays the small network fee for each saving from its own Testnet account.
+
+1. Make a new account for it in [Stellar Lab](https://lab.stellar.org/account/create): generate a keypair on Testnet and fund it with Friendbot. Never use one that has held real money.
+2. In Render, open **breakday-backend**, then **Environment**. Put the secret key in `KEEPER_SECRET`, check that `AUTO_CONTRACT_ID` matches `render.yaml`, and save.
+
+The Auto-save card appears on a vault's page once both are set.
+
 ## What the tests cover
 
 `npm run journey` uses the real website, the real backend and the real contract, with a new throwaway wallet each time. It locks a vault, invites a friend, asks to open early, reads the friend's message, and keeps the vault shut. It also adds money, sets a saving plan, saves with a group, lets someone else add money, and gives a gift. Then it erases everything. To run it yourself:
