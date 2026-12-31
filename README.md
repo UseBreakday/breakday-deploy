@@ -15,6 +15,8 @@ Runs all of Breakday on your computer, tests it from start to finish, and puts i
 
 **A student can undo a panic withdrawal of tuition money.** They ask for their savings early, find another way to pay, and cancel. The original date stands, and the contract enforces it even without our website.
 
+**Approve once and Breakday saves for you, daily or weekly.** You approve the total up front, and the money can only go into your own vault. [Contract](https://github.com/UseBreakday/breakday-contract/tree/main/contracts/autosave) · [One saving on Testnet, start to finish](https://github.com/UseBreakday/breakday-contract/actions/workflows/autosave-testnet.yml). In the app, connect a wallet and open a vault to set it up.
+
 **[Try it on Stellar Testnet](https://usedaybreak.org/judge/#live)**: one click, no wallet, about three minutes.
 
 | Criterion | What to check | Proof |
