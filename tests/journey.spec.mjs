@@ -21,7 +21,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   const VAULT = '#vault-1000000000';
   const again = async () => { await page.reload(); await connect(); await page.evaluate(h => { location.hash = h; }, VAULT); };
   // Plans, friends and sharing are folded away on a vault until they are wanted.
-  const more = () => side.locator('details.more').evaluate(d => { d.open = true; });
+  const more = async () => { const d = side.locator('details.more'); if (!(await d.evaluate(e => e.open))) await d.locator('> summary').click(); };
   // A new badge can turn up at any moment.
   await page.addLocatorHandler(page.getByRole('button', { name: 'Lovely' }), b => b.click());
 
