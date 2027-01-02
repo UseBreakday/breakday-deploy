@@ -11,7 +11,8 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   const tab = async options => { const p = await (await browser.newContext(options)).newPage(); p.on('pageerror', e => problems.push(e.message)); return p; };
   page.on('pageerror', e => problems.push(e.message));
   // Stands in for a wallet. The page only ever gets signatures, never the key.
-  await page.addInitScript(() => { if (!localStorage.getItem('breakday-settings')) localStorage.setItem('breakday-settings', JSON.stringify({ toured: true, currency: 'NGN' })); });
+  // Someone who has already seen the welcome, so the vaults open without the sign-in screen in front.
+  await page.addInitScript(() => { localStorage.setItem('breakday.welcomed', '1'); if (!localStorage.getItem('breakday-settings')) localStorage.setItem('breakday-settings', JSON.stringify({ toured: true, currency: 'NGN' })); });
   await page.exposeFunction('__sign', xdr => { const tx = TransactionBuilder.fromXDR(xdr, TESTNET); tx.sign(key); return tx.toXDR(); });
   const connect = () => page.evaluate(a => window.useWallet(a, x => window.__sign(x)), me);
   const side = page.locator('#vault-side'), sheet = page.locator('#sheet');
@@ -19,16 +20,18 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
   // New vaults are in the second contract, which the app numbers from here.
   const VAULT = '#vault-1000000000';
   const again = async () => { await page.reload(); await connect(); await page.evaluate(h => { location.hash = h; }, VAULT); };
+  // Plans, friends and sharing are folded away on a vault until they are wanted.
+  const more = async () => { const d = side.locator('details.more'); if (!(await d.evaluate(e => e.open))) await d.locator('> summary').click(); };
   // A new badge can turn up at any moment.
   await page.addLocatorHandler(page.getByRole('button', { name: 'Lovely' }), b => b.click());
 
   await test.step('plans first, then gets test money and locks a vault', async () => {
     await page.goto('/#vaults');
     await connect();
-    await page.locator('a.v.add').click();
+    await page.locator('#v-vaults a[href="#new"]').first().click();
     await page.locator('.goal-card[data-offset="0"]').click();
     for (let i = 0; i < 2; i++) await page.locator('[data-do=next]').click();
-    await expect(page.locator('#new-low h1')).toHaveText('What if you need it sooner?');
+    await expect(page.locator('#new-low h1')).toHaveText('Can you take it out early?');
     await page.getByRole('radio', { name: /Emergency/ }).click();
     await page.locator('[data-do=next]').click();
     await page.getByLabel('Deposit currency').selectOption('USD');
@@ -42,6 +45,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await expect(side.locator('h1')).toHaveText('Rent', CONFIRMED);
   });
   await test.step('signs in and invites a friend, who gets one email', async () => {
+    await more();
     await page.getByRole('button', { name: 'Sign in to choose a friend' }).click();
     await page.getByRole('button', { name: 'Sign in with your wallet' }).click();
     await page.getByRole('button', { name: 'Invite by email' }).click();
@@ -87,19 +91,21 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await page.getByRole('button', { name: 'Add it' }).click();
     await expect(vaults.locator('.summary-panel small').first()).toContainText('$9.75 in test USDC', CONFIRMED);
     await expect(vaults.locator('h1')).toContainText('₦');
-    await expect(vaults.locator('.log')).toContainText('Put in $3.25', CONFIRMED);
+    await expect(vaults.locator('.added')).toContainText('added in the last 30 days', CONFIRMED);
     await page.goto('/#profile');
     await page.locator('[data-panel=display] summary').click();
     await page.locator('[data-pref=currency]').selectOption('USD');
     await page.goto('/#vaults');
     await expect(vaults.locator('h1')).toHaveText('$9.75', CONFIRMED);
     await page.goto('/#insights');
-    await expect(page.locator('#v-insights .strip').first()).toContainText('Put in$9.75', CONFIRMED);
+    await expect(page.locator('#v-insights .market-sum')).toContainText('+$9.75', CONFIRMED);
     await page.goto('/#notices');
     await expect(page.locator('#v-notices')).toContainText('Tobi wrote: “Call me before');
   });
   await test.step('a saving plan and unspent money are kept, and only count what Stellar confirmed', async () => {
     await page.goto(`/${VAULT}`);
+    await expect(side).toContainText('Put in $3.25', CONFIRMED);
+    await more();
     await side.getByRole('button', { name: 'Set a plan' }).click();
     await page.getByLabel('How much each time, in dollars?').fill('2');
     await page.getByRole('button', { name: 'Save the plan' }).click();
@@ -133,6 +139,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await expect(phone.getByRole('button', { name: 'Send it to them' })).toBeVisible();
     await expect(phone.locator('#friend-low')).not.toContainText('% of the way');
     await page.goto(`/${VAULT}`);
+    await more();
     await page.locator('[data-share=progress]').check();
     await expect(page.locator('#toast')).toContainText('Saved');
     await phone.reload();
@@ -159,6 +166,7 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     const other = Keypair.random(), tobi = await tab({}), box = tobi.locator('#sheet');
     await tobi.exposeFunction('__sign', xdr => { const tx = TransactionBuilder.fromXDR(xdr, TESTNET); tx.sign(other); return tx.toXDR(); });
     await page.goto(`/${VAULT}`);
+    await more();
     await side.getByRole('button', { name: 'Turn it on' }).click();
     await sheet.getByRole('button', { name: 'Turn it on' }).click();
     await sheet.getByRole('button', { name: 'Make the link' }).click(CONFIRMED);
@@ -175,10 +183,13 @@ test('a saver, their friend, and a vault on Testnet', async ({ page, browser }) 
     await box.getByRole('button', { name: 'Sign in with your wallet' }).click(CONFIRMED);
     await expect(tobi.locator('#toast')).toContainText('Your message is there too', CONFIRMED);
     await expect(async () => { await again(); await expect(side).toContainText('Uncle T added $2', { timeout: 8000 }); }).toPass(CONFIRMED);
-    await side.getByRole('button', { name: 'Take money out' }).click();
-    await sheet.getByLabel(/^How much/).fill('1');
-    await sheet.getByRole('button', { name: 'Take it out' }).click();
-    await expect(side).toContainText('You’ve used your one time', CONFIRMED);
+    await side.getByRole('button', { name: 'Withdraw' }).click();
+    await expect(sheet).toContainText('uses your one emergency allowance');
+    await sheet.locator('#fx-amount').fill('1');
+    await sheet.getByRole('button', { name: 'Continue' }).click();
+    await sheet.getByRole('button', { name: 'Confirm withdrawal' }).click();
+    await sheet.getByRole('button', { name: 'Done' }).click(CONFIRMED);
+    await expect(side).toContainText('You used your emergency withdrawal', CONFIRMED);
 
     await page.goto(`/#give-${other.publicKey()}`);
     await sheet.getByLabel(/^How much/).fill('1');
